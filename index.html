@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>VagaCerta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f2f2;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+}
+.card {
+  background: #fff;
+  padding: 20px;
+  margin: 10px auto;
+  max-width: 400px;
+  border-radius: 10px;
+}
+input, textarea, button {
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+}
+button {
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+}
+.hidden {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="home">
+  <h2>VagaCerta</h2>
+  <p>Envio automático de currículos para vagas reais</p>
+  <button onclick="show('cadastro')">Criar conta</button>
+  <button onclick="show('login')">Entrar</button>
+</div>
+
+<div class="card hidden" id="cadastro">
+  <h3>Criar Conta</h3>
+  <input id="emailCad" placeholder="Email">
+  <input id="senhaCad" type="password" placeholder="Senha">
+  <button onclick="cadastrar()">Cadastrar</button>
+</div>
+
+<div class="card hidden" id="login">
+  <h3>Login</h3>
+  <input id="emailLog" placeholder="Email">
+  <input id="senhaLog" type="password" placeholder="Senha">
+  <button onclick="login()">Entrar</button>
+</div>
+
+<div class="card hidden" id="curriculo">
+  <h3>Currículo</h3>
+  <input id="nome" placeholder="Nome completo">
+  <input id="funcao" placeholder="Função desejada">
+  <textarea id="exp" placeholder="Experiência"></textarea>
+  <button onclick="salvarCurriculo()">Salvar currículo</button>
+</div>
+
+<div class="card hidden" id="planos">
+  <h3>Assinatura</h3>
+  <p><b>Plano Único – R$19,90/mês</b></p>
+  <p>Envio automático de currículos</p>
+  <button onclick="show('pagamento')">Assinar</button>
+</div>
+
+<div class="card hidden" id="pagamento">
+  <h3>Pagamento PIX</h3>
+  <p>Chave PIX:</p>
+  <h4>andersoncr7v@gmail.com</h4>
+  <p>Após pagar, aguarde confirmação no WhatsApp</p>
+  <p><b>85 99664-0269</b></p>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword }
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc }
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "SUA_API_KEY",
+  authDomain: "SEU_DOMINIO",
+  projectId: "SEU_PROJECT_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.show = (id) => {
+  document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+};
+
+window.cadastrar = () => {
+  createUserWithEmailAndPassword(auth, emailCad.value, senhaCad.value)
+  .then(() => show('curriculo'));
+};
+
+window.login = () => {
+  signInWithEmailAndPassword(auth, emailLog.value, senhaLog.value)
+  .then(() => show('curriculo'));
+};
+
+window.salvarCurriculo = async () => {
+  await setDoc(doc(db, "curriculos", auth.currentUser.uid), {
+    nome: nome.value,
+    funcao: funcao.value,
+    experiencia: exp.value,
+    ativo: true
+  });
+  show('planos');
+};
+</script>
+
+</body>
+</html>
